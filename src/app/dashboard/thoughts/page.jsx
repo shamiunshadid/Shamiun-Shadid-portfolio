@@ -1,0 +1,118 @@
+"use client";
+
+import { AppSidebar } from "@/components/app-sidebar";
+import { SiteHeader } from "@/components/site-header";
+import {
+  SidebarInset,
+  SidebarProvider,
+} from "@/components/ui/sidebar";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import dynamic from 'next/dynamic';
+
+// Dynamically import the Lexical editor to avoid SSR issues
+const LexicalEditor = dynamic(() => import('@/components/LexicalEditor'), {
+  ssr: false,
+  loading: () => (
+    <div className="min-h-[300px] border border-gray-200 rounded-lg p-4 bg-gray-50 flex items-center justify-center">
+      <p>Loading editor...</p>
+    </div>
+  )
+});
+
+export default function Page() {
+  const [projectName, setProjectName] = useState("");
+  const [htmlContent, setHtmlContent] = useState("");
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    
+    const projectData = {
+      name: projectName,
+      content: htmlContent,
+      createdAt: new Date().toISOString(),
+    };
+    
+    console.log("Project Data:", projectData);
+    
+    // Reset form
+    setProjectName("");
+    setHtmlContent("");
+    
+    // alert("Project data logged to console. Check developer tools!");
+  };
+
+  const handleEditorChange = (html) => {
+    setHtmlContent(html);
+  };
+
+  return (
+    <SidebarProvider
+      style={{
+        "--sidebar-width": "calc(var(--spacing) * 72)",
+        "--header-height": "calc(var(--spacing) * 12)"
+      }}
+    >
+      <AppSidebar variant="inset" />
+      <SidebarInset>
+        <SiteHeader />
+        <div className="flex flex-1 flex-col">
+          <div className="@container/main flex flex-1 flex-col gap-2">
+            <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
+              <div className="px-4 lg:px-6">
+                {/* Start */}
+                <div className="max-w-4xl mx-auto">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>Add Your Thoughts</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <form onSubmit={handleSubmit} className="space-y-6">
+                        {/* Project Name */}
+                        <div className="space-y-2">
+                          <Label htmlFor="projectName">Title</Label>
+                          <Input
+                            id="projectName"
+                            value={projectName}
+                            onChange={(e) => setProjectName(e.target.value)}
+                            placeholder="Enter title of your thoughts"
+                            required
+                          />
+                        </div>
+
+                        {/* Rich Text Editor */}
+                        <div className="space-y-2">
+                          <Label>Details about it</Label>
+                          <LexicalEditor onContentChange={handleEditorChange} />
+                        </div>
+
+                        {/* HTML Preview (optional, for debugging) */}
+                        {/* {htmlContent && (
+                          <div className="space-y-2">
+                            <Label>HTML Preview</Label>
+                            <div className="p-4 border border-gray-200 rounded-lg bg-gray-50 text-xs max-h-32 overflow-auto">
+                              <pre>{htmlContent.substring(0, 500)}...</pre>
+                            </div>
+                          </div>
+                        )} */}
+
+                        {/* Submit Button */}
+                        <Button type="submit" className="w-full">
+                          Add
+                        </Button>
+                      </form>
+                    </CardContent>
+                  </Card>
+                </div>
+                {/* End */}
+              </div>
+            </div>
+          </div>
+        </div>
+      </SidebarInset>
+    </SidebarProvider>
+  );
+}

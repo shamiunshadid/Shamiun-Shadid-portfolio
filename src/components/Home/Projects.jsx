@@ -55,7 +55,6 @@ const Projects = () => {
   }, []);
 
 
-  console.log(projects);
 
   // Loading state
   if (loading) {

@@ -18,8 +18,8 @@ export default function Home() {
       <HeroSection/>
       <Projects/>
       <CaseStudySection/>
-      <ThoughtsSection/>
-      <ForDeveloperSection/>
+      {/* <ThoughtsSection/> */}
+      {/* <ForDeveloperSection/> */}
       {/* <TtestimonialSection/> */}
       <ContactSection/>
       <Footer/>
